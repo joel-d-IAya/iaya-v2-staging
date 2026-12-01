@@ -5,7 +5,6 @@ services:
       dockerfile: Dockerfile
       args:
         - VITE_DIRECTUS_URL=https://cms.iaya.cloud
-        - VITE_DIRECTUS_TOKEN=MkFqoSUe6Xxxb8nPumDjPiKBTxRLvZqT
     container_name: iaya-prod
     restart: unless-stopped
     networks:

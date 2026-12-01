@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate, useParams } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import HomePage from './pages/HomePage'
 import ServicePage from './pages/ServicePage'
@@ -14,6 +14,12 @@ import ContactoPage from './pages/ContactoPage'
 import NotFoundPage from './pages/NotFoundPage'
 import Footer from './components/Footer'
 import { initApp } from './services/api'
+
+// Ancienne URL du service Marketing y Diseno (slug renomme en design-marketing le 2026-12-01)
+function LegacyServiceRedirect() {
+  const { subServiceSlug } = useParams()
+  return <Navigate to={`/servicios/design-marketing${subServiceSlug ? `/${subServiceSlug}` : ''}`} replace />
+}
 
 function App() {
   const [activeLang, setActiveLang] = useState('ES')
@@ -44,6 +50,8 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage activeLang={activeLang} />} />
           <Route path="/servicios" element={<ServicesIndexPage activeLang={activeLang} />} />
+          <Route path="/servicios/strategie-ia-innovation" element={<LegacyServiceRedirect />} />
+          <Route path="/servicios/strategie-ia-innovation/:subServiceSlug" element={<LegacyServiceRedirect />} />
           <Route path="/servicios/:serviceSlug" element={<ServicePage activeLang={activeLang} />} />
           <Route path="/servicios/:serviceSlug/:subServiceSlug" element={<ServicePage activeLang={activeLang} />} />
           <Route path="/noticias" element={<NewsPage activeLang={activeLang} />} />
