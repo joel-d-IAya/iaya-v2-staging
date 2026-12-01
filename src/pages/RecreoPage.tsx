@@ -118,7 +118,7 @@ export default function RecreoPage({ activeLang }: { activeLang: string }) {
                                             {/* Image Layer */}
                                             <div className="absolute inset-0">
                                                 <img
-                                                    src={getAssetUrl(item.infographic_square ? item.infographic_square : item.infographic_hor) + '&format=webp'}
+                                                    src={getAssetUrl(item.infographic_square ? item.infographic_square : item.infographic_hor, 'format=webp')}
                                                     alt={item.title}
                                                     className="w-full h-full object-cover grayscale opacity-40 group-hover:grayscale-0 group-hover:scale-110 group-hover:opacity-100 transition-all duration-1000"
                                                 />
@@ -208,7 +208,7 @@ export default function RecreoPage({ activeLang }: { activeLang: string }) {
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center">
                                         <img
-                                            src={getAssetUrl(selectedItem?.infographic_hor) + '&format=webp'}
+                                            src={getAssetUrl(selectedItem?.infographic_hor, 'format=webp')}
                                             className="w-full h-full object-cover opacity-50"
                                             alt={selectedItem?.title}
                                         />
@@ -295,10 +295,10 @@ export default function RecreoPage({ activeLang }: { activeLang: string }) {
                                         <picture className="block rounded-2xl overflow-hidden shadow-2xl">
                                             <source
                                                 media="(min-width: 1024px)"
-                                                srcSet={getAssetUrl(selectedItem?.infographic_vert) + '&format=webp'}
+                                                srcSet={getAssetUrl(selectedItem?.infographic_vert, 'format=webp')}
                                             />
                                             <img
-                                                src={getAssetUrl(selectedItem?.infographic_hor) + '&format=webp'}
+                                                src={getAssetUrl(selectedItem?.infographic_hor, 'format=webp')}
                                                 alt="Infographic Analysis"
                                                 className="w-full h-auto transition-transform duration-700 group-hover:scale-105"
                                             />

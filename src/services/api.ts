@@ -198,11 +198,13 @@ export const toSlug = (text: string): string => {
         .replace(/-+/g, '-'); // Éviter tirets multiples
 };
 
-export const getAssetUrl = (id: string | undefined): string => {
+export const getAssetUrl = (id: string | undefined, query?: string): string => {
     if (!id) return '';
     const token = import.meta.env.VITE_DIRECTUS_TOKEN;
     const baseUrl = `${ASSETS_URL}/${id}`;
-    return token ? `${baseUrl}?access_token=${token}` : baseUrl;
+    // query optionnel (ex. 'format=webp') : construit l'URL proprement, avec ou sans jeton
+    const params = [token ? `access_token=${token}` : '', query || ''].filter(Boolean).join('&');
+    return params ? `${baseUrl}?${params}` : baseUrl;
 };
 
 export const getAccentColor = (colorName: string): string => {
