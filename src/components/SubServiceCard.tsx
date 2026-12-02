@@ -181,7 +181,7 @@ const SubServiceCard: React.FC<SubServiceCardProps> = ({
                                     <div className="space-y-3">
                                         <div className="h-px bg-white/10 w-full" />
                                         <h4 className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-2">
-                                            Cas d'usage
+                                            {({ ES: 'Casos de uso', FR: "Cas d'usage", EN: 'Use cases' } as Record<string, string>)[locale] || 'Casos de uso'}
                                         </h4>
                                         <div className="space-y-3">
                                             {examples.map((example, i) => {

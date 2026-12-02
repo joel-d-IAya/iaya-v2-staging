@@ -10,9 +10,10 @@ interface SubServiceDetailsProps {
         examples?: string[];
     };
     accentColor: string;
+    locale?: string;
 }
 
-const SubServiceDetails: React.FC<SubServiceDetailsProps> = ({ translationData, accentColor }) => {
+const SubServiceDetails: React.FC<SubServiceDetailsProps> = ({ translationData, accentColor, locale = 'ES' }) => {
     const { summary, full_content, examples } = translationData;
 
     return (
@@ -41,7 +42,7 @@ const SubServiceDetails: React.FC<SubServiceDetailsProps> = ({ translationData, 
                     }}
                 >
                     <div
-                        className="[&_strong]:text-[var(--accent-color)]"
+                        className="rich-content [&_strong]:text-[var(--accent-color)]"
                         dangerouslySetInnerHTML={{ __html: full_content }}
                     />
                 </motion.div>
@@ -56,7 +57,7 @@ const SubServiceDetails: React.FC<SubServiceDetailsProps> = ({ translationData, 
                     className="mt-4 pt-8 border-t border-white/10"
                 >
                     <h4 className="text-[10px] uppercase tracking-[0.2em] text-white/40 mb-6 font-bold">
-                        Cas d'usage concrets
+                        {({ ES: 'Casos de uso concretos', FR: "Cas d'usage concrets", EN: 'Real-world use cases' } as Record<string, string>)[locale] || 'Casos de uso concretos'}
                     </h4>
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {examples.map((item, index) => (

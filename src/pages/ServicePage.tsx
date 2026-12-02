@@ -92,6 +92,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ activeLang }) => {
                     <SubServiceDetails
                         translationData={subContent}
                         accentColor={accentColor}
+                        locale={activeLang}
                     />
 
                     {/* CTA / Contact Form Placeholder */}
@@ -193,7 +194,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ activeLang }) => {
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 transition={{ delay: 0.3 }}
-                                className="prose prose-invert prose-2xl font-inter text-white/70 leading-relaxed text-balance"
+                                className="rich-content prose prose-invert prose-2xl font-inter text-white/70 leading-relaxed text-balance"
                                 dangerouslySetInnerHTML={{ __html: content.full_content || content.content || '' }}
                             />
                         </div>

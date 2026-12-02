@@ -110,3 +110,25 @@ body {
   pointer-events: none;
   z-index: 25;
 }
+
+
+/* Contenu riche venant de Directus (full_content) : la classe prose n'a pas d'effet
+   (plugin @tailwindcss/typography absent), d'ou ces styles dedies. 2026-12-02 */
+.rich-content > :first-child { margin-top: 0; }
+.rich-content h2, .rich-content h3, .rich-content h4 {
+  font-family: 'Outfit', sans-serif; font-weight: 700; color: #fff; line-height: 1.25;
+}
+.rich-content h2 { font-size: 1.75rem; margin: 2.25rem 0 0.9rem; }
+.rich-content h3 { font-size: 1.35rem; margin: 2rem 0 0.75rem; }
+.rich-content h4 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+.rich-content p { margin: 0 0 1rem; }
+.rich-content ul, .rich-content ol { margin: 0 0 1.25rem; padding-left: 1.4rem; }
+.rich-content ul { list-style: disc; }
+.rich-content ol { list-style: decimal; }
+.rich-content li { margin: 0.4rem 0; padding-left: 0.25rem; }
+.rich-content li::marker { color: var(--accent-color, #9acd32); font-weight: 700; }
+.rich-content a {
+  color: var(--accent-color, #9acd32); text-decoration: underline;
+  text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.rich-content a:hover { opacity: 0.8; }
