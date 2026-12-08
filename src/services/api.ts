@@ -64,6 +64,13 @@ export interface RecreoItem {
     infographic_vert?: string;
 }
 
+export interface RedesShort {
+    id: number | string;
+    youtube_url: string;
+    title?: string | null;
+    sort?: number | null;
+}
+
 
 export interface PortfolioItem {
     id: string | number;
@@ -306,6 +313,10 @@ export const fetchAllNews = () =>
 
 export const fetchRecreo = () =>
     fetcher<RecreoItem>('recreo_content?fields=*&sort=-publish_date');
+
+export const getRedesShorts = () =>
+    // Le filtre status=published est applique cote Directus par la policy Public (champ status non expose)
+    fetcher<RedesShort>('redes_shorts?sort=sort&limit=3&fields=id,youtube_url,title');
 
 
 export const fetchPortfolio = async () => {
