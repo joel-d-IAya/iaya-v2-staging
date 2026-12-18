@@ -11,11 +11,12 @@ import {
 } from '../services/api';
 import * as LucideIcons from 'lucide-react';
 import NotFoundPage from './NotFoundPage';
+import { extractYouTubeId } from '../components/ShortEmbed';
 
 const SIDEBAR_TEXTS: Record<string, any> = {
-    ES: { challenge: 'El Desafío', solution: 'La Solución', builtWith: 'Construido con', metrics: 'Métricas & Resultados', back: 'Volver al Portafolio', live: 'Explorar Proyecto live', showcase: 'Galería del Proyecto', docs: 'Documentos del Proyecto' },
-    EN: { challenge: 'The Challenge', solution: 'The Solution', builtWith: 'Built with', metrics: 'Metrics & Results', back: 'Back to Portfolio', live: 'Explore Live Project', showcase: 'Project Showcase', docs: 'Project Documents' },
-    FR: { challenge: 'Le Défi', solution: 'La Solution', builtWith: 'Réalisé avec', metrics: 'Métriques & Résultats', back: 'Retour au Portafolio', live: 'Explorer le Projet', showcase: 'Galerie du Projet', docs: 'Documents du Projet' }
+    ES: { context: 'Contexto', challenge: 'El Desafío', solution: 'La Solución', builtWith: 'Construido con', metrics: 'Métricas & Resultados', back: 'Volver al Portafolio', live: 'Explorar Proyecto live', showcase: 'Galería del Proyecto', docs: 'Documentos del Proyecto', videoShowcase: 'Video del Proyecto', playVideo: 'Reproducir video' },
+    EN: { context: 'Context', challenge: 'The Challenge', solution: 'The Solution', builtWith: 'Built with', metrics: 'Metrics & Results', back: 'Back to Portfolio', live: 'Explore Live Project', showcase: 'Project Showcase', docs: 'Project Documents', videoShowcase: 'Project Video', playVideo: 'Play video' },
+    FR: { context: 'Contexte', challenge: 'Le Défi', solution: 'La Solution', builtWith: 'Réalisé avec', metrics: 'Métriques & Résultats', back: 'Retour au Portfolio', live: 'Explorer le Projet', showcase: 'Galerie du Projet', docs: 'Documents du Projet', videoShowcase: 'Vidéo du Projet', playVideo: 'Lire la vidéo' }
 };
 
 export default function PortfolioDetailPage({ activeLang }: { activeLang: string }) {
@@ -23,9 +24,11 @@ export default function PortfolioDetailPage({ activeLang }: { activeLang: string
     const [item, setItem] = useState<PortfolioItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [isPlayingVideo, setIsPlayingVideo] = useState(false);
     const t = SIDEBAR_TEXTS[activeLang] || SIDEBAR_TEXTS.ES;
 
     useEffect(() => {
+        setIsPlayingVideo(false);
         if (slug) {
             fetchPortfolioBySlug(slug).then(data => {
                 setItem(data);
@@ -49,6 +52,8 @@ export default function PortfolioDetailPage({ activeLang }: { activeLang: string
     // Separate images and files
     const images = item.files?.filter(f => f.type?.startsWith('image/')) || [];
     const documents = item.files?.filter(f => !f.type?.startsWith('image/')) || [];
+    const youtubeId = extractYouTubeId(item.related_url);
+    const isShortVideo = Boolean(item.related_url && /\/shorts\//i.test(item.related_url));
 
     return (
         <div className="min-h-screen bg-iaya-bg pt-32 pb-24">
@@ -127,7 +132,7 @@ export default function PortfolioDetailPage({ activeLang }: { activeLang: string
                         >
                             <div className="flex items-center gap-4">
                                 <div className="w-12 h-1 bg-iaya-orange rounded-full" />
-                                <span className="text-[10px] font-outfit font-bold uppercase tracking-[0.4em] text-iaya-orange">Contexto</span>
+                                <span className="text-[10px] font-outfit font-bold uppercase tracking-[0.4em] text-iaya-orange">{t.context}</span>
                             </div>
                             <p className="text-white/60 font-inter text-xl sm:text-2xl leading-relaxed italic">
                                 "{content.excerpt}"
@@ -147,7 +152,7 @@ export default function PortfolioDetailPage({ activeLang }: { activeLang: string
                                     {item.sub_services?.map((svc: any) => (
                                         <Link
                                             key={svc.id}
-                                            to={`/servicios/${svc.slug}`}
+                                            to={svc.parent_service_slug ? `/servicios/${svc.parent_service_slug}/${svc.slug}` : '/servicios'}
                                             className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs font-outfit font-bold text-white/70 hover:bg-white hover:text-black transition-all"
                                         >
                                             {getLocalizedContent(svc, activeLang).title || svc.internal_name}
@@ -170,6 +175,65 @@ export default function PortfolioDetailPage({ activeLang }: { activeLang: string
                             )}
                         </motion.div>
                     </div>
+
+                    {/* Optional Embedded YouTube Video Showcase (facade, privacy-friendly) */}
+                    {youtubeId && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="space-y-8"
+                        >
+                            <h2 className="text-xs font-outfit font-bold uppercase tracking-[0.4em] text-white/40 flex items-center gap-4">
+                                <LucideIcons.PlayCircle size={16} className="text-iaya-turquoise" />
+                                {t.videoShowcase}
+                            </h2>
+                            <div
+                                className={`relative mx-auto rounded-[32px] overflow-hidden border border-white/10 bg-black/60 shadow-2xl ${
+                                    isShortVideo ? 'max-w-sm aspect-[9/16]' : 'max-w-4xl aspect-video'
+                                }`}
+                            >
+                                {isPlayingVideo ? (
+                                    <iframe
+                                        src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0`}
+                                        title={content.title || 'Project video'}
+                                        allow="autoplay; encrypted-media; picture-in-picture"
+                                        allowFullScreen
+                                        className="w-full h-full border-0"
+                                    />
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsPlayingVideo(true)}
+                                        aria-label={`${t.playVideo}: ${content.title || ''}`}
+                                        className="group relative w-full h-full block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-iaya-turquoise"
+                                    >
+                                        <img
+                                            src={`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`}
+                                            onError={(e) => {
+                                                const img = e.currentTarget;
+                                                if (!img.dataset.fallback) {
+                                                    img.dataset.fallback = '1';
+                                                    img.src = `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
+                                                }
+                                            }}
+                                            alt={content.title || 'Video preview'}
+                                            loading="lazy"
+                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity group-hover:from-black/50" />
+                                        <div className="absolute inset-0 flex items-center justify-center">
+                                            <span
+                                                className="w-20 h-20 rounded-full flex items-center justify-center shadow-2xl transition-transform duration-300 group-hover:scale-110 group-active:scale-95 bg-white/95 text-black"
+                                            >
+                                                <LucideIcons.Play size={32} className="fill-current ml-1" aria-hidden="true" />
+                                            </span>
+                                        </div>
+                                    </button>
+                                )}
+                            </div>
+                        </motion.div>
+                    )}
 
                     {/* Level 3: Narrative & Results (3 Columns) */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 xl:gap-20">

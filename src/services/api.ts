@@ -368,9 +368,27 @@ export const fetchPortfolioBySlug = async (slug: string) => {
         filesJunctions = await fetcher<any>(`portfolio_files?fields=*,directus_files_id.*&filter[portfolio_id][_eq]=${p.id}`);
     }
 
+    // Resolve parent service slug for each sub-service so pills link to /servicios/:serviceSlug/:subServiceSlug
+    const parentServices = await fetcher<any>('services?fields=slug,sub_services.sub_services_id.id&filter[status][_eq]=published');
+    const subToParentSlug = new Map<string | number, string>();
+    for (const parent of parentServices) {
+        for (const rel of parent.sub_services || []) {
+            const subId = rel?.sub_services_id?.id;
+            if (subId !== undefined && subId !== null && parent.slug) {
+                subToParentSlug.set(subId, parent.slug);
+            }
+        }
+    }
+
     return {
         ...p,
-        sub_services: subServicesJunctions?.map((j: any) => j.sub_services_id).filter((s: any) => s && (s.status === 'published' || !s.status)) || [],
+        sub_services: subServicesJunctions
+            ?.map((j: any) => j.sub_services_id)
+            .filter((s: any) => s && (s.status === 'published' || !s.status))
+            .map((s: any) => ({
+                ...s,
+                parent_service_slug: subToParentSlug.get(s.id) || null
+            })) || [],
         files: filesJunctions?.map((j: any) => j.directus_files_id).filter((f: any) => f) || []
     } as PortfolioItem;
 };
