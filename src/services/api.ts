@@ -50,9 +50,37 @@ export interface NewsItem {
     translations: Translation[];
 }
 
+export interface RecreoLocalizedText {
+    es?: string;
+    fr?: string;
+    en?: string;
+}
+
+export interface RecreoQuizQuestion {
+    id: number;
+    pregunta: RecreoLocalizedText;
+    opciones: RecreoLocalizedText[];
+    correcta: number;
+    explicacion: RecreoLocalizedText;
+}
+
+export interface RecreoQuiz {
+    tema: string;
+    preguntas: RecreoQuizQuestion[];
+    meta?: Record<string, string>;
+}
+
 export interface RecreoItem {
     id: string | number;
+    status?: string;
+    slug?: string;
     title: string;
+    title_es?: string;
+    title_fr?: string;
+    title_en?: string;
+    summary_es?: string;
+    summary_fr?: string;
+    summary_en?: string;
     video_id?: string;
     language?: string;
     publish_date?: string;
@@ -62,7 +90,61 @@ export interface RecreoItem {
     infographic_square?: string;
     infographic_hor?: string;
     infographic_vert?: string;
+    infographic_es_square?: string;
+    infographic_es_hor?: string;
+    infographic_es_vert?: string;
+    infographic_fr_square?: string;
+    infographic_fr_hor?: string;
+    infographic_fr_vert?: string;
+    infographic_en_square?: string;
+    infographic_en_hor?: string;
+    infographic_en_vert?: string;
+    quiz?: RecreoQuiz | null;
+    short_es?: string;
+    social_links?: Record<string, string> | null;
 }
+
+export const getRecreoTitle = (item: RecreoItem | null | undefined, activeLang: string): string => {
+    if (!item) return '';
+    const lang = activeLang.toLowerCase();
+    if (lang === 'fr' && item.title_fr) return item.title_fr;
+    if (lang === 'en' && item.title_en) return item.title_en;
+    if (lang === 'es' && item.title_es) return item.title_es;
+    return item.title_es || item.title || '';
+};
+
+export const getRecreoSummary = (item: RecreoItem | null | undefined, activeLang: string): string => {
+    if (!item) return '';
+    const lang = activeLang.toLowerCase();
+    if (lang === 'fr' && item.summary_fr) return item.summary_fr;
+    if (lang === 'en' && item.summary_en) return item.summary_en;
+    if (lang === 'es' && item.summary_es) return item.summary_es;
+    return item.summary_es || '';
+};
+
+export const getRecreoInfographic = (
+    item: RecreoItem | null | undefined,
+    activeLang: string,
+    format: 'square' | 'hor' | 'vert'
+): string | undefined => {
+    if (!item) return undefined;
+    const lang = activeLang.toLowerCase() as 'es' | 'fr' | 'en';
+    const key = `infographic_${lang}_${format}` as keyof RecreoItem;
+    const esKey = `infographic_es_${format}` as keyof RecreoItem;
+    const legacyKey = `infographic_${format}` as keyof RecreoItem;
+    return (
+        (item[key] as string | undefined) ||
+        (item[esKey] as string | undefined) ||
+        (item[legacyKey] as string | undefined) ||
+        item.infographic_hor ||
+        item.infographic_square ||
+        item.infographic_vert
+    );
+};
+
+export const getRecreoPath = (item: Pick<RecreoItem, 'id' | 'slug'>): string => {
+    return `/recreo/${item.slug || item.id}`;
+};
 
 export interface RedesShort {
     id: number | string;
@@ -313,6 +395,17 @@ export const fetchAllNews = () =>
 
 export const fetchRecreo = () =>
     fetcher<RecreoItem>('recreo_content?fields=*&sort=-publish_date');
+
+export const fetchRecreoBySlug = async (slugOrId: string): Promise<RecreoItem | null> => {
+    const encoded = encodeURIComponent(slugOrId);
+    const bySlug = await fetcher<RecreoItem>(`recreo_content?fields=*&filter[slug][_eq]=${encoded}&limit=1`);
+    if (bySlug.length > 0) return bySlug[0];
+    if (/^\d+$/.test(slugOrId)) {
+        const byId = await fetcher<RecreoItem>(`recreo_content?fields=*&filter[id][_eq]=${slugOrId}&limit=1`);
+        if (byId.length > 0) return byId[0];
+    }
+    return null;
+};
 
 export const getRedesShorts = () =>
     // Le filtre status=published est applique cote Directus par la policy Public (champ status non expose)

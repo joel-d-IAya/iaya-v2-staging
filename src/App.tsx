@@ -9,6 +9,7 @@ import NewsDetailPage from './pages/NewsDetailPage'
 import PortfolioDetailPage from './pages/PortfolioDetailPage'
 import PortfolioPage from './pages/PortfolioPage'
 import RecreoPage from './pages/RecreoPage'
+import RecreoDetailPage from './pages/RecreoDetailPage'
 import OrigenPage from './pages/OrigenPage'
 import ContactoPage from './pages/ContactoPage'
 import RedesPage from './pages/RedesPage'
@@ -60,6 +61,7 @@ function App() {
           <Route path="/portafolio" element={<PortfolioPage activeLang={activeLang} />} />
           <Route path="/portafolio/:slug" element={<PortfolioDetailPage activeLang={activeLang} />} />
           <Route path="/recreo" element={<RecreoPage activeLang={activeLang} />} />
+          <Route path="/recreo/:slug" element={<RecreoDetailPage activeLang={activeLang} />} />
           <Route path="/origen" element={<OrigenPage activeLang={activeLang} />} />
           <Route path="/contacto" element={<ContactoPage activeLang={activeLang} />} />
           <Route path="/redes" element={<RedesPage activeLang={activeLang} />} />

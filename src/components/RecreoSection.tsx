@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { fetchRecreo, getAssetUrl, type RecreoItem } from '../services/api';
+import { fetchRecreo, getAssetUrl, getRecreoPath, getRecreoTitle, type RecreoItem } from '../services/api';
 import { Play, Download, Headphones } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 
@@ -8,10 +9,10 @@ interface RecreoSectionProps {
     locale: string;
 }
 
-const TEXTS: Record<string, { title: string, intro: string }> = {
-    ES: { title: 'Espacio RECREO', intro: 'APRENDER DE MANERA DIFERENTE' },
-    EN: { title: 'RECREO Space', intro: 'LEARNING IN A DIFFERENT WAY' },
-    FR: { title: 'Espace RECREO', intro: 'APPRENDRE DE MANIÈRE DIFFÉRENTE' }
+const TEXTS: Record<string, { title: string; intro: string; podcastTitle: string; podcastSub: string; seeHub: string; openEpisode: string }> = {
+    ES: { title: 'Espacio RECREO', intro: 'APRENDER DE MANERA DIFERENTE', podcastTitle: 'Podcast inmersivo', podcastSub: 'Selecciona tu idioma para escuchar', seeHub: 'Ver todo el espacio Recreo', openEpisode: 'Abrir cápsula y quiz' },
+    EN: { title: 'RECREO Space', intro: 'LEARNING IN A DIFFERENT WAY', podcastTitle: 'Immersive Podcast', podcastSub: 'Pick your language to listen', seeHub: 'Explore all Recreo episodes', openEpisode: 'Open episode & quiz' },
+    FR: { title: 'Espace RÉCRÉO', intro: 'APPRENDRE AUTREMENT', podcastTitle: 'Podcast immersif', podcastSub: 'Choisis ta langue pour écouter', seeHub: 'Voir tout le Récréo', openEpisode: 'Ouvrir la capsule' }
 };
 
 export default function RecreoSection({ locale }: RecreoSectionProps) {
@@ -33,28 +34,27 @@ export default function RecreoSection({ locale }: RecreoSectionProps) {
         });
     }, []);
 
-    const title = selectedItem?.title || 'El Recreo';
+    const title = getRecreoTitle(selectedItem, locale) || 'El Recreo';
     const videoId = selectedItem?.video_id;
 
     const podcastFiles = useMemo(() => {
         if (!selectedItem) return null;
         return {
-            ES: getAssetUrl(selectedItem.podcast_es),
-            FR: getAssetUrl(selectedItem.podcast_fr),
-            EN: getAssetUrl(selectedItem.podcast_en)
+            ES: selectedItem.podcast_es,
+            FR: selectedItem.podcast_fr,
+            EN: selectedItem.podcast_en
         };
     }, [selectedItem]);
 
     const handleDownload = (lang: 'ES' | 'FR' | 'EN') => {
-        const url = podcastFiles?.[lang];
-        if (url) window.open(url + '&download', '_blank');
+        const fileId = podcastFiles?.[lang];
+        if (fileId) window.open(getAssetUrl(fileId, 'download'), '_blank');
     };
 
     const togglePlay = (lang: 'ES' | 'FR' | 'EN') => {
-        const url = podcastFiles?.[lang];
-        if (!url) return;
-
-        console.log("Audio Source (Section):", url);
+        const fileId = podcastFiles?.[lang];
+        if (!fileId) return;
+        const url = getAssetUrl(fileId);
 
         if (playingPodcast === url) {
             setPlayingPodcast(null);
@@ -100,8 +100,8 @@ export default function RecreoSection({ locale }: RecreoSectionProps) {
                                     <Headphones className="text-white w-8 h-8" />
                                 </div>
                                 <div>
-                                    <h4 className="text-white font-outfit font-bold text-xl uppercase tracking-tighter">Podcast Edition</h4>
-                                    <p className="text-white/40 text-sm font-inter">Selecciona tu idioma para escuchar</p>
+                                    <h4 className="text-white font-outfit font-bold text-xl uppercase tracking-tighter">{t.podcastTitle}</h4>
+                                    <p className="text-white/40 text-sm font-inter">{t.podcastSub}</p>
                                 </div>
                             </div>
 
@@ -112,16 +112,16 @@ export default function RecreoSection({ locale }: RecreoSectionProps) {
                                             onClick={() => togglePlay(lang)}
                                             disabled={!podcastFiles?.[lang]}
                                             className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl transition-all duration-300 border border-white/5 ${podcastFiles?.[lang]
-                                                ? (playingPodcast === podcastFiles[lang]
+                                                ? (playingPodcast === getAssetUrl(podcastFiles[lang])
                                                     ? 'bg-iaya-orange/30 border-iaya-orange/50'
-                                                    : 'bg-white/5 hover:bg-iaya-orange/20 hover:border-iaya-orange/30') + ' group/btn'
+                                                    : 'bg-white/5 hover:bg-iaya-orange/20 hover:border-iaya-orange/30') + ' group/btn cursor-pointer'
                                                 : 'opacity-20 cursor-not-allowed'
                                                 }`}
                                         >
                                             <span className={`font-outfit font-bold text-lg ${podcastFiles?.[lang] ? 'text-white' : 'text-white/40'}`}>
                                                 {lang}
                                             </span>
-                                            {playingPodcast === podcastFiles?.[lang] ? (
+                                            {podcastFiles?.[lang] && playingPodcast === getAssetUrl(podcastFiles[lang]) ? (
                                                 <div className="flex gap-1 items-end h-4 mb-1">
                                                     <motion.div animate={{ height: [4, 12, 4] }} transition={{ repeat: Infinity, duration: 0.5 }} className="w-1 bg-iaya-orange" />
                                                     <motion.div animate={{ height: [8, 16, 8] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.1 }} className="w-1 bg-iaya-orange" />
@@ -135,26 +135,35 @@ export default function RecreoSection({ locale }: RecreoSectionProps) {
                                             onClick={() => handleDownload(lang)}
                                             disabled={!podcastFiles?.[lang]}
                                             className={`flex items-center justify-center gap-2 py-2 rounded-xl transition-all border border-white/5 text-[10px] font-outfit font-bold uppercase tracking-widest ${podcastFiles?.[lang]
-                                                ? 'bg-white/2 hover:bg-white/10 hover:text-iaya-turquoise text-white/60'
+                                                ? 'bg-white/2 hover:bg-white/10 hover:text-iaya-turquoise text-white/60 cursor-pointer'
                                                 : 'opacity-10 cursor-not-allowed text-white/20'
                                                 }`}
                                         >
                                             <Download size={10} />
-                                            <span>MP3</span>
+                                            <span>Audio</span>
                                         </button>
                                     </div>
                                 ))}
                             </div>
                         </motion.div>
 
-                        <div className="pt-4 flex justify-start">
-                            <a
-                                href="/recreo"
+                        <div className="pt-4 flex flex-wrap items-center gap-6 justify-start">
+                            {selectedItem && (
+                                <Link
+                                    to={getRecreoPath(selectedItem)}
+                                    className="group flex items-center gap-3 text-iaya-turquoise font-outfit font-bold uppercase tracking-widest text-xs hover:text-white transition-colors"
+                                >
+                                    <div className="w-8 h-[1px] bg-iaya-turquoise/40 group-hover:w-12 group-hover:bg-iaya-turquoise transition-all" />
+                                    {t.openEpisode}
+                                </Link>
+                            )}
+                            <Link
+                                to="/recreo"
                                 className="group flex items-center gap-3 text-white/40 font-outfit font-bold uppercase tracking-widest text-xs hover:text-white transition-colors"
                             >
                                 <div className="w-8 h-[1px] bg-white/10 group-hover:w-12 group-hover:bg-iaya-orange transition-all" />
-                                Ver todo el hub
-                            </a>
+                                {t.seeHub}
+                            </Link>
                         </div>
                     </div>
 
