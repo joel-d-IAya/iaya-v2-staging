@@ -13,6 +13,7 @@ import RecreoDetailPage from './pages/RecreoDetailPage'
 import OrigenPage from './pages/OrigenPage'
 import ContactoPage from './pages/ContactoPage'
 import RedesPage from './pages/RedesPage'
+import ExpatsPage from './pages/ExpatsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import Footer from './components/Footer'
 import { initApp } from './services/api'
@@ -66,6 +67,7 @@ function App() {
           <Route path="/contacto" element={<ContactoPage activeLang={activeLang} />} />
           <Route path="/redes" element={<RedesPage activeLang={activeLang} />} />
           <Route path="/social" element={<Navigate to="/redes" replace />} />
+          <Route path="/expats" element={<ExpatsPage />} />
           <Route path="*" element={<NotFoundPage activeLang={activeLang} />} />
         </Routes>
 

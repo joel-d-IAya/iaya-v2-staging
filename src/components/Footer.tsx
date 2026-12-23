@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import logo from '../assets/topnav_IAya.png';
 import {
     ACTIVE_SOCIAL_NETWORKS,
@@ -69,6 +70,16 @@ const Footer: React.FC<FooterProps> = ({ activeLang }) => {
                         </motion.a>
                     ))}
                 </div>
+
+                {/* EN-only direct link to the Cuenca expats AI lessons page */}
+                {activeLang === 'EN' && (
+                    <Link
+                        to="/expats"
+                        className="text-white/60 hover:text-iaya-orange text-xs font-outfit font-semibold uppercase tracking-[0.18em] border border-white/15 hover:border-iaya-orange/50 px-5 py-2.5 rounded-full transition-colors duration-300"
+                    >
+                        AI Lessons for Expats (Cuenca)
+                    </Link>
+                )}
 
                 {/* Divider */}
                 <div className="w-24 h-px bg-white/10" />
