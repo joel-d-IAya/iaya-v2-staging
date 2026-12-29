@@ -443,6 +443,7 @@ export interface KitFull extends KitTeaser {
     prompt_label_en?: string;
     prompt_text?: string;
     meta_prompt_es?: string;
+    meta_prompt_pro_es?: string;
     pdf_url_es?: string | null;
     pdf_url_fr?: string | null;
     pdf_url_en?: string | null;

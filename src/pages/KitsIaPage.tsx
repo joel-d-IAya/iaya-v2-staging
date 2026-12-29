@@ -79,6 +79,7 @@ const COPY: Record<
         downloadPdf: string;
         downloadMd: string;
         metaPromptTitle: string;
+        metaPromptProTitle: string;
         copyPrompt: string;
         copied: string;
         downloadTxt: string;
@@ -139,7 +140,8 @@ const COPY: Record<
         compatTitle: 'Compatibilidad real',
         downloadPdf: 'Descargar guía PDF',
         downloadMd: 'Descargar .md',
-        metaPromptTitle: 'Prompt para que tu IA mejore tus instrucciones',
+        metaPromptTitle: 'A. Estás empezando con la IA (nivel inicial)',
+        metaPromptProTitle: 'B. Ya tienes experiencia con la IA (nivel pro / avanzado)',
         copyPrompt: 'Copiar prompt',
         copied: '¡Copiado!',
         downloadTxt: 'Descargar .txt',
@@ -199,7 +201,8 @@ const COPY: Record<
         compatTitle: 'Compatibilité réelle',
         downloadPdf: 'Télécharger le guide PDF',
         downloadMd: 'Télécharger .md',
-        metaPromptTitle: 'Prompt pour faire améliorer tes instructions par l’IA',
+        metaPromptTitle: 'A. Tu débutes avec l’IA (niveau initial, ES)',
+        metaPromptProTitle: 'B. Tu as déjà de l’expérience (niveau pro / avancé, ES)',
         copyPrompt: 'Copier le prompt',
         copied: 'Copié !',
         downloadTxt: 'Télécharger .txt',
@@ -257,7 +260,8 @@ const COPY: Record<
         compatTitle: 'Real tool compatibility',
         downloadPdf: 'Download PDF guide',
         downloadMd: 'Download .md',
-        metaPromptTitle: 'Prompt to let your AI improve your instructions',
+        metaPromptTitle: 'A. New to AI (beginner level, ES)',
+        metaPromptProTitle: 'B. Already experienced with AI (pro / advanced, ES)',
         copyPrompt: 'Copy prompt',
         copied: 'Copied!',
         downloadTxt: 'Download .txt',
@@ -1321,11 +1325,11 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                         </div>
                                                     )}
 
-                                                    {/* Optional Secondary Copyable Meta-Prompt */}
+                                                    {/* Optional Secondary Copyable Meta-Prompts (Novice + Pro) */}
                                                     {fullKit.meta_prompt_es && (
-                                                        <div className="rounded-2xl border border-iaya-orange/30 bg-iaya-orange/[0.06] p-4 space-y-2.5">
+                                                        <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.06] p-4 space-y-2.5">
                                                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                                                <span className="text-xs font-outfit font-bold uppercase tracking-wider text-iaya-orange">
+                                                                <span className="text-xs font-outfit font-bold uppercase tracking-wider text-emerald-300">
                                                                     {t.metaPromptTitle}
                                                                 </span>
                                                                 <button
@@ -1352,9 +1356,45 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                     )}
                                                                 </button>
                                                             </div>
-                                                            <p className="text-sm font-inter italic text-white/85 leading-relaxed">
-                                                                «{fullKit.meta_prompt_es}»
-                                                            </p>
+                                                            <pre className="max-h-60 overflow-auto rounded-xl bg-[#0d1220] p-3 text-xs leading-relaxed font-mono text-white/80 whitespace-pre-wrap break-words border border-white/10">
+                                                                {fullKit.meta_prompt_es}
+                                                            </pre>
+                                                        </div>
+                                                    )}
+
+                                                    {fullKit.meta_prompt_pro_es && (
+                                                        <div className="rounded-2xl border border-iaya-orange/35 bg-iaya-orange/[0.06] p-4 space-y-2.5">
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <span className="text-xs font-outfit font-bold uppercase tracking-wider text-iaya-orange">
+                                                                    {t.metaPromptProTitle}
+                                                                </span>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        handleCopyText(
+                                                                            fullKit.meta_prompt_pro_es || '',
+                                                                            `${fullKit.slug}-meta-pro`,
+                                                                            fullKit.slug
+                                                                        )
+                                                                    }
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-outfit font-semibold text-white cursor-pointer"
+                                                                >
+                                                                    {copiedSlug === `${fullKit.slug}-meta-pro` ? (
+                                                                        <>
+                                                                            <Check size={13} className="text-emerald-400" aria-hidden="true" />
+                                                                            <span>{t.copied}</span>
+                                                                        </>
+                                                                    ) : (
+                                                                        <>
+                                                                            <Copy size={13} aria-hidden="true" />
+                                                                            <span>{t.copyPrompt}</span>
+                                                                        </>
+                                                                    )}
+                                                                </button>
+                                                            </div>
+                                                            <pre className="max-h-60 overflow-auto rounded-xl bg-[#0d1220] p-3 text-xs leading-relaxed font-mono text-white/80 whitespace-pre-wrap break-words border border-white/10">
+                                                                {fullKit.meta_prompt_pro_es}
+                                                            </pre>
                                                         </div>
                                                     )}
                                                 </div>
