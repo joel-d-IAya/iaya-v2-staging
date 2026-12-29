@@ -201,8 +201,8 @@ const COPY: Record<
         compatTitle: 'Compatibilité réelle',
         downloadPdf: 'Télécharger le guide PDF',
         downloadMd: 'Télécharger .md',
-        metaPromptTitle: 'A. Tu débutes avec l’IA (niveau initial, ES)',
-        metaPromptProTitle: 'B. Tu as déjà de l’expérience (niveau pro / avancé, ES)',
+        metaPromptTitle: 'A. Tu débutes avec l’IA (niveau initial)',
+        metaPromptProTitle: 'B. Tu as déjà de l’expérience (niveau pro / avancé)',
         copyPrompt: 'Copier le prompt',
         copied: 'Copié !',
         downloadTxt: 'Télécharger .txt',
@@ -260,8 +260,8 @@ const COPY: Record<
         compatTitle: 'Real tool compatibility',
         downloadPdf: 'Download PDF guide',
         downloadMd: 'Download .md',
-        metaPromptTitle: 'A. New to AI (beginner level, ES)',
-        metaPromptProTitle: 'B. Already experienced with AI (pro / advanced, ES)',
+        metaPromptTitle: 'A. New to AI (beginner level)',
+        metaPromptProTitle: 'B. Already experienced with AI (pro / advanced)',
         copyPrompt: 'Copy prompt',
         copied: 'Copied!',
         downloadTxt: 'Download .txt',
@@ -303,6 +303,24 @@ function pickPdfUrl(item: KitFull, lang: LangCode): string | null {
     if (lang === 'FR') return item.pdf_url_fr || item.pdf_url_es || item.pdf_url_en || null;
     if (lang === 'EN') return item.pdf_url_en || item.pdf_url_es || item.pdf_url_fr || null;
     return item.pdf_url_es || item.pdf_url_en || item.pdf_url_fr || null;
+}
+
+function pickMdUrl(item: KitFull, lang: LangCode): string | null {
+    if (lang === 'FR') return item.md_url_fr || item.md_url_es || item.md_url_en || null;
+    if (lang === 'EN') return item.md_url_en || item.md_url_es || item.md_url_fr || null;
+    return item.md_url_es || item.md_url_en || item.md_url_fr || null;
+}
+
+function pickBasePrompt(item: KitFull, lang: LangCode): string {
+    if (lang === 'FR' && item.prompt_text_fr) return item.prompt_text_fr;
+    if (lang === 'EN' && item.prompt_text_en) return item.prompt_text_en;
+    return item.prompt_text || item.prompt_text_fr || item.prompt_text_en || '';
+}
+
+function pickMetaPrompt(item: KitFull, lang: LangCode, pro = false): string {
+    const rec = item as unknown as Record<string, string | undefined>;
+    const prefix = pro ? 'meta_prompt_pro_' : 'meta_prompt_';
+    return rec[`${prefix}${lang.toLowerCase()}`] || rec[`${prefix}es`] || rec[`${prefix}en`] || rec[`${prefix}fr`] || '';
 }
 
 function toolNote(tool: KitCompatibleTool, lang: LangCode): string {
@@ -647,14 +665,14 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
         }
     }
 
-    async function handleCopyPrompt(kit: KitFull) {
-        if (!kit.prompt_text) return;
-        await handleCopyText(kit.prompt_text, kit.slug, kit.slug);
+    async function handleCopyPrompt(kit: KitFull, text: string) {
+        if (!text) return;
+        await handleCopyText(text, kit.slug, kit.slug);
     }
 
-    function handleDownloadTxt(kit: KitFull) {
-        if (!kit.prompt_text) return;
-        const blob = new Blob([kit.prompt_text], { type: 'text/plain;charset=utf-8' });
+    function handleDownloadTxt(kit: KitFull, text: string) {
+        if (!text) return;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1089,6 +1107,10 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                             const usageNote = fullKit ? pickLocalized(fullKit, 'usage_notes', lang) : '';
                             const promptLabel = fullKit ? pickLocalized(fullKit, 'prompt_label', lang) : '';
                             const pdfUrl = fullKit ? pickPdfUrl(fullKit, lang) : null;
+                            const mdUrl = fullKit ? pickMdUrl(fullKit, lang) : null;
+                            const activePrompt = fullKit ? pickBasePrompt(fullKit, lang) : '';
+                            const activeMetaPrompt = fullKit ? pickMetaPrompt(fullKit, lang, false) : '';
+                            const activeMetaPromptPro = fullKit ? pickMetaPrompt(fullKit, lang, true) : '';
                             const isHighlighted = requestedKitSlug && requestedKitSlug === kit.slug;
 
                             return (
@@ -1233,9 +1255,9 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                     </a>
                                                                 )}
 
-                                                                {fullKit.md_url_es && (
+                                                                {mdUrl && (
                                                                     <a
-                                                                        href={fullKit.md_url_es}
+                                                                        href={mdUrl}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
                                                                         onClick={() => handlePdfClick(fullKit)}
@@ -1246,11 +1268,11 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                     </a>
                                                                 )}
 
-                                                                {fullKit.prompt_text && (
+                                                                {activePrompt && (
                                                                     <>
                                                                         <button
                                                                             type="button"
-                                                                            onClick={() => handleCopyPrompt(fullKit)}
+                                                                            onClick={() => handleCopyPrompt(fullKit, activePrompt)}
                                                                             className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-outfit font-semibold text-sm transition-all cursor-pointer"
                                                                         >
                                                                             {copiedSlug === fullKit.slug ? (
@@ -1266,10 +1288,10 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                             )}
                                                                         </button>
 
-                                                                        {!fullKit.md_url_es && (
+                                                                        {!mdUrl && (
                                                                             <button
                                                                                 type="button"
-                                                                                onClick={() => handleDownloadTxt(fullKit)}
+                                                                                onClick={() => handleDownloadTxt(fullKit, activePrompt)}
                                                                                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-outfit font-medium text-sm transition-all cursor-pointer"
                                                                             >
                                                                                 <FileText size={16} aria-hidden="true" />
@@ -1294,7 +1316,7 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                     </div>
 
                                                     {/* Expandable Ready-to-Use Prompt Viewer */}
-                                                    {fullKit.prompt_text && (
+                                                    {activePrompt && (
                                                         <div className="rounded-2xl border border-white/10 bg-[#0d1220] overflow-hidden">
                                                             <button
                                                                 type="button"
@@ -1317,16 +1339,16 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                         : t.showPrompt}
                                                                 </span>
                                                             </button>
-                                                            {(promptOpenSlug === fullKit.slug || fullKit.prompt_text.length < 800) && (
+                                                            {(promptOpenSlug === fullKit.slug || activePrompt.length < 800) && (
                                                                 <pre className="p-4 pt-2 max-h-96 overflow-auto text-xs leading-relaxed font-mono text-white/80 whitespace-pre-wrap break-words border-t border-white/10">
-                                                                    {fullKit.prompt_text}
+                                                                    {activePrompt}
                                                                 </pre>
                                                             )}
                                                         </div>
                                                     )}
 
                                                     {/* Optional Secondary Copyable Meta-Prompts (Novice + Pro) */}
-                                                    {fullKit.meta_prompt_es && (
+                                                    {activeMetaPrompt && (
                                                         <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.06] p-4 space-y-2.5">
                                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                                 <span className="text-xs font-outfit font-bold uppercase tracking-wider text-emerald-300">
@@ -1336,7 +1358,7 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                     type="button"
                                                                     onClick={() =>
                                                                         handleCopyText(
-                                                                            fullKit.meta_prompt_es || '',
+                                                                            activeMetaPrompt,
                                                                             `${fullKit.slug}-meta`,
                                                                             fullKit.slug
                                                                         )
@@ -1357,12 +1379,12 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                 </button>
                                                             </div>
                                                             <pre className="max-h-60 overflow-auto rounded-xl bg-[#0d1220] p-3 text-xs leading-relaxed font-mono text-white/80 whitespace-pre-wrap break-words border border-white/10">
-                                                                {fullKit.meta_prompt_es}
+                                                                {activeMetaPrompt}
                                                             </pre>
                                                         </div>
                                                     )}
 
-                                                    {fullKit.meta_prompt_pro_es && (
+                                                    {activeMetaPromptPro && (
                                                         <div className="rounded-2xl border border-iaya-orange/35 bg-iaya-orange/[0.06] p-4 space-y-2.5">
                                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                                 <span className="text-xs font-outfit font-bold uppercase tracking-wider text-iaya-orange">
@@ -1372,7 +1394,7 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                     type="button"
                                                                     onClick={() =>
                                                                         handleCopyText(
-                                                                            fullKit.meta_prompt_pro_es || '',
+                                                                            activeMetaPromptPro,
                                                                             `${fullKit.slug}-meta-pro`,
                                                                             fullKit.slug
                                                                         )
@@ -1393,7 +1415,7 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                 </button>
                                                             </div>
                                                             <pre className="max-h-60 overflow-auto rounded-xl bg-[#0d1220] p-3 text-xs leading-relaxed font-mono text-white/80 whitespace-pre-wrap break-words border border-white/10">
-                                                                {fullKit.meta_prompt_pro_es}
+                                                                {activeMetaPromptPro}
                                                             </pre>
                                                         </div>
                                                     )}
