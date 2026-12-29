@@ -442,9 +442,11 @@ export interface KitFull extends KitTeaser {
     prompt_label_fr?: string;
     prompt_label_en?: string;
     prompt_text?: string;
+    meta_prompt_es?: string;
     pdf_url_es?: string | null;
     pdf_url_fr?: string | null;
     pdf_url_en?: string | null;
+    md_url_es?: string | null;
 }
 
 export const getRedesShorts = () =>

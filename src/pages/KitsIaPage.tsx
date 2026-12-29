@@ -77,6 +77,8 @@ const COPY: Record<
         includesTitle: string;
         compatTitle: string;
         downloadPdf: string;
+        downloadMd: string;
+        metaPromptTitle: string;
         copyPrompt: string;
         copied: string;
         downloadTxt: string;
@@ -136,6 +138,8 @@ const COPY: Record<
         includesTitle: 'Qué incluye este kit',
         compatTitle: 'Compatibilidad real',
         downloadPdf: 'Descargar guía PDF',
+        downloadMd: 'Descargar .md',
+        metaPromptTitle: 'Prompt para que tu IA mejore tus instrucciones',
         copyPrompt: 'Copiar prompt',
         copied: '¡Copiado!',
         downloadTxt: 'Descargar .txt',
@@ -194,6 +198,8 @@ const COPY: Record<
         includesTitle: 'Ce que contient ce kit',
         compatTitle: 'Compatibilité réelle',
         downloadPdf: 'Télécharger le guide PDF',
+        downloadMd: 'Télécharger .md',
+        metaPromptTitle: 'Prompt pour faire améliorer tes instructions par l’IA',
         copyPrompt: 'Copier le prompt',
         copied: 'Copié !',
         downloadTxt: 'Télécharger .txt',
@@ -250,6 +256,8 @@ const COPY: Record<
         includesTitle: 'What is inside this kit',
         compatTitle: 'Real tool compatibility',
         downloadPdf: 'Download PDF guide',
+        downloadMd: 'Download .md',
+        metaPromptTitle: 'Prompt to let your AI improve your instructions',
         copyPrompt: 'Copy prompt',
         copied: 'Copied!',
         downloadTxt: 'Download .txt',
@@ -613,14 +621,14 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
         }
     }
 
-    async function handleCopyPrompt(kit: KitFull) {
-        if (!kit.prompt_text) return;
+    async function handleCopyText(text: string, slugKey: string, kitSlug: string) {
+        if (!text) return;
         try {
-            await navigator.clipboard.writeText(kit.prompt_text);
+            await navigator.clipboard.writeText(text);
         } catch {
             // Fallback for older browsers / restricted webviews
             const ta = document.createElement('textarea');
-            ta.value = kit.prompt_text;
+            ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
@@ -628,11 +636,16 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
             document.execCommand('copy');
             document.body.removeChild(ta);
         }
-        setCopiedSlug(kit.slug);
-        setTimeout(() => setCopiedSlug((cur) => (cur === kit.slug ? null : cur)), 2500);
+        setCopiedSlug(slugKey);
+        setTimeout(() => setCopiedSlug((cur) => (cur === slugKey ? null : cur)), 2500);
         if (accessToken) {
-            kitsLogEvent(accessToken, 'copy_prompt', kit.slug, sourceParam);
+            kitsLogEvent(accessToken, 'copy_prompt', kitSlug, sourceParam);
         }
+    }
+
+    async function handleCopyPrompt(kit: KitFull) {
+        if (!kit.prompt_text) return;
+        await handleCopyText(kit.prompt_text, kit.slug, kit.slug);
     }
 
     function handleDownloadTxt(kit: KitFull) {
@@ -1216,6 +1229,19 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                     </a>
                                                                 )}
 
+                                                                {fullKit.md_url_es && (
+                                                                    <a
+                                                                        href={fullKit.md_url_es}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        onClick={() => handlePdfClick(fullKit)}
+                                                                        className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-2xl bg-iaya-turquoise/20 hover:bg-iaya-turquoise/30 border border-iaya-turquoise/40 text-iaya-turquoise font-outfit font-bold text-sm transition-all"
+                                                                    >
+                                                                        <FileText size={16} aria-hidden="true" />
+                                                                        <span>{t.downloadMd}</span>
+                                                                    </a>
+                                                                )}
+
                                                                 {fullKit.prompt_text && (
                                                                     <>
                                                                         <button
@@ -1236,14 +1262,16 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                             )}
                                                                         </button>
 
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => handleDownloadTxt(fullKit)}
-                                                                            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-outfit font-medium text-sm transition-all cursor-pointer"
-                                                                        >
-                                                                            <FileText size={16} aria-hidden="true" />
-                                                                            <span>{t.downloadTxt}</span>
-                                                                        </button>
+                                                                        {!fullKit.md_url_es && (
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => handleDownloadTxt(fullKit)}
+                                                                                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-outfit font-medium text-sm transition-all cursor-pointer"
+                                                                            >
+                                                                                <FileText size={16} aria-hidden="true" />
+                                                                                <span>{t.downloadTxt}</span>
+                                                                            </button>
+                                                                        )}
                                                                     </>
                                                                 )}
                                                             </div>
@@ -1285,11 +1313,48 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
                                                                         : t.showPrompt}
                                                                 </span>
                                                             </button>
-                                                            {promptOpenSlug === fullKit.slug && (
-                                                                <pre className="p-4 pt-2 max-h-96 overflow-auto text-xs leading-relaxed font-mono text-white/75 whitespace-pre-wrap break-words border-t border-white/10">
+                                                            {(promptOpenSlug === fullKit.slug || fullKit.prompt_text.length < 800) && (
+                                                                <pre className="p-4 pt-2 max-h-96 overflow-auto text-xs leading-relaxed font-mono text-white/80 whitespace-pre-wrap break-words border-t border-white/10">
                                                                     {fullKit.prompt_text}
                                                                 </pre>
                                                             )}
+                                                        </div>
+                                                    )}
+
+                                                    {/* Optional Secondary Copyable Meta-Prompt */}
+                                                    {fullKit.meta_prompt_es && (
+                                                        <div className="rounded-2xl border border-iaya-orange/30 bg-iaya-orange/[0.06] p-4 space-y-2.5">
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <span className="text-xs font-outfit font-bold uppercase tracking-wider text-iaya-orange">
+                                                                    {t.metaPromptTitle}
+                                                                </span>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        handleCopyText(
+                                                                            fullKit.meta_prompt_es || '',
+                                                                            `${fullKit.slug}-meta`,
+                                                                            fullKit.slug
+                                                                        )
+                                                                    }
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-outfit font-semibold text-white cursor-pointer"
+                                                                >
+                                                                    {copiedSlug === `${fullKit.slug}-meta` ? (
+                                                                        <>
+                                                                            <Check size={13} className="text-emerald-400" aria-hidden="true" />
+                                                                            <span>{t.copied}</span>
+                                                                        </>
+                                                                    ) : (
+                                                                        <>
+                                                                            <Copy size={13} aria-hidden="true" />
+                                                                            <span>{t.copyPrompt}</span>
+                                                                        </>
+                                                                    )}
+                                                                </button>
+                                                            </div>
+                                                            <p className="text-sm font-inter italic text-white/85 leading-relaxed">
+                                                                «{fullKit.meta_prompt_es}»
+                                                            </p>
                                                         </div>
                                                     )}
                                                 </div>
