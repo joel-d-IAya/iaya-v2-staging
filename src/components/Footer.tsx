@@ -71,15 +71,30 @@ const Footer: React.FC<FooterProps> = ({ activeLang }) => {
                     ))}
                 </div>
 
-                {/* EN-only direct link to the Cuenca expats AI lessons page */}
-                {activeLang === 'EN' && (
+                {/* Quick links to Kits IA & Privacy */}
+                <div className="flex flex-wrap items-center justify-center gap-4">
                     <Link
-                        to="/expats"
-                        className="text-white/60 hover:text-iaya-orange text-xs font-outfit font-semibold uppercase tracking-[0.18em] border border-white/15 hover:border-iaya-orange/50 px-5 py-2.5 rounded-full transition-colors duration-300"
+                        to="/kits-ia"
+                        className="text-white/60 hover:text-iaya-turquoise text-xs font-outfit font-semibold uppercase tracking-[0.18em] border border-white/15 hover:border-iaya-turquoise/50 px-5 py-2.5 rounded-full transition-colors duration-300"
                     >
-                        AI Lessons for Expats (Cuenca)
+                        {activeLang === 'EN' ? 'Free AI Kits' : 'Kits IA'}
                     </Link>
-                )}
+                    <Link
+                        to="/privacidad"
+                        className="text-white/40 hover:text-white/80 text-[11px] font-inter uppercase tracking-[0.16em] px-3 py-2 transition-colors duration-300"
+                    >
+                        {activeLang === 'FR' ? 'Confidentialité' : activeLang === 'EN' ? 'Privacy' : 'Privacidad'}
+                    </Link>
+                    {/* EN-only direct link to the Cuenca expats AI lessons page */}
+                    {activeLang === 'EN' && (
+                        <Link
+                            to="/expats"
+                            className="text-white/60 hover:text-iaya-orange text-xs font-outfit font-semibold uppercase tracking-[0.18em] border border-white/15 hover:border-iaya-orange/50 px-5 py-2.5 rounded-full transition-colors duration-300"
+                        >
+                            AI Lessons for Expats (Cuenca)
+                        </Link>
+                    )}
+                </div>
 
                 {/* Divider */}
                 <div className="w-24 h-px bg-white/10" />

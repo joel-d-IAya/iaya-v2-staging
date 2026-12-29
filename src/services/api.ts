@@ -407,9 +407,97 @@ export const fetchRecreoBySlug = async (slugOrId: string): Promise<RecreoItem | 
     return null;
 };
 
+export interface KitCompatibleTool {
+    name: string;
+    mode?: 'auto' | 'script' | 'manual' | string;
+    note_es?: string;
+    note_fr?: string;
+    note_en?: string;
+}
+
+export interface KitTeaser {
+    id: string | number;
+    slug: string;
+    sort?: number;
+    category?: string;
+    title_es?: string;
+    title_fr?: string;
+    title_en?: string;
+    summary_es?: string;
+    summary_fr?: string;
+    summary_en?: string;
+    compatible_tools?: KitCompatibleTool[] | null;
+    cover_image?: string | null;
+    youtube_short_url?: string | null;
+}
+
+export interface KitFull extends KitTeaser {
+    highlights_es?: string[];
+    highlights_fr?: string[];
+    highlights_en?: string[];
+    usage_notes_es?: string;
+    usage_notes_fr?: string;
+    usage_notes_en?: string;
+    prompt_label_es?: string;
+    prompt_label_fr?: string;
+    prompt_label_en?: string;
+    prompt_text?: string;
+    pdf_url_es?: string | null;
+    pdf_url_fr?: string | null;
+    pdf_url_en?: string | null;
+}
+
 export const getRedesShorts = () =>
     // Le filtre status=published est applique cote Directus par la policy Public (champ status non expose)
     fetcher<RedesShort>('redes_shorts?sort=sort&limit=3&fields=id,youtube_url,title');
+
+export const fetchPublicKits = () =>
+    // Public policy exposes only teaser metadata (never prompts nor PDF UUIDs)
+    fetcher<KitTeaser>('kits?sort=sort&fields=id,slug,sort,category,title_es,title_fr,title_en,summary_es,summary_fr,summary_en,compatible_tools,cover_image,youtube_short_url');
+
+const KITS_WEBHOOK_BASE = 'https://n8nflow.iaya.cloud/webhook/kits';
+
+async function postKitsWebhook(endpoint: string, payload: Record<string, unknown>) {
+    const response = await fetch(`${KITS_WEBHOOK_BASE}/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    });
+    let data: any = {};
+    try {
+        data = await response.json();
+    } catch {
+        data = {};
+    }
+    return { ok: response.ok, status: response.status, data };
+}
+
+export const kitsCheckOrRegister = (payload: {
+    mode: 'check' | 'register';
+    email: string;
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+    language: string;
+    consent_kits?: boolean;
+    website?: string;
+    source?: string;
+    utm_source?: string;
+    utm_campaign?: string;
+}) => postKitsWebhook('check-or-register', payload);
+
+export const kitsVerify = (payload: { email?: string; code?: string; token?: string }) =>
+    postKitsWebhook('verify', payload);
+
+export const kitsFetchUnlocked = (access_token: string) =>
+    postKitsWebhook('content', { access_token, action: 'content' });
+
+export const kitsLogEvent = (
+    access_token: string,
+    event_type: 'download_pdf' | 'copy_prompt' | 'open_kit',
+    kit_slug: string,
+    source_slug = 'kits-ia'
+) => postKitsWebhook('content', { access_token, action: 'event', event_type, kit_slug, source_slug }).catch(() => null);
 
 
 export const fetchPortfolio = async () => {

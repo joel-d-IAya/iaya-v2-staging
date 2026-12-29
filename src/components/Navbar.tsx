@@ -23,6 +23,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeLang, setActiveLang }) => {
             { name: 'Portafolio', href: '/portafolio' },
             { name: 'Noticias', href: '/noticias' },
             { name: 'Recreo', href: '/recreo' },
+            { name: 'Kits IA', href: '/kits-ia' },
             { name: 'Origen', href: '/origen' },
             { name: 'Contacto', href: '/#nexo' },
         ],
@@ -31,6 +32,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeLang, setActiveLang }) => {
             { name: 'Portfolio', href: '/portafolio' },
             { name: 'News', href: '/noticias' },
             { name: 'Recreo', href: '/recreo' },
+            { name: 'AI Kits', href: '/kits-ia' },
             { name: 'Origin', href: '/origen' },
             { name: 'Contact', href: '/#nexo' },
         ],
@@ -39,6 +41,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeLang, setActiveLang }) => {
             { name: 'Portfolio', href: '/portafolio' },
             { name: 'Actualités', href: '/noticias' },
             { name: 'Récréation', href: '/recreo' },
+            { name: 'Kits IA', href: '/kits-ia' },
             { name: 'Origen', href: '/origen' },
             { name: 'Contact', href: '/#nexo' },
         ]
