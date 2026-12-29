@@ -119,7 +119,7 @@ const PrivacyPage: React.FC<PrivacyPageProps> = ({ activeLang }) => {
     }, [c.docTitle]);
 
     return (
-        <div className="min-h-screen bg-iaya-bg pt-28 sm:pt-36 pb-24">
+        <div className="min-h-screen bg-iaya-bg pt-36 sm:pt-40 pb-24">
             <div className="max-w-3xl mx-auto px-5 sm:px-8">
                 <Link
                     to="/kits-ia"

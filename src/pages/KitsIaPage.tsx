@@ -658,7 +658,7 @@ const KitsIaPage: React.FC<KitsIaPageProps> = ({ activeLang }) => {
     }
 
     return (
-        <div className="min-h-screen bg-iaya-bg relative overflow-x-clip pt-28 sm:pt-36 pb-24">
+        <div className="min-h-screen bg-iaya-bg relative overflow-x-clip pt-36 sm:pt-40 pb-24">
             {/* Ambient background glow */}
             <div className="pointer-events-none absolute top-20 -left-24 w-80 h-80 rounded-full bg-iaya-orange/10 blur-[120px]" />
             <div className="pointer-events-none absolute top-80 -right-24 w-80 h-80 rounded-full bg-iaya-turquoise/10 blur-[120px]" />
